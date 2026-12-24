@@ -3,6 +3,7 @@
 import argparse
 import re
 import sys
+import unicodedata
 
 STATUSES = {"unverified", "verified", "disputed", "wrong", "opinion"}
 NEEDS_SOURCE = {"verified", "disputed", "wrong"}
@@ -16,34 +17,54 @@ KINDS = [
         r"\b(?:according to|historians|scientists|researchers|experts|studies|reportedly)\b", re.I)),
 ]
 ABBREVIATION = re.compile(r"\b(?:Dr|Mr|Mrs|Ms|St|Prof|Gen|vs|c|ca|approx|No|[A-Z])\.$")
+SPANISH_ABBREVIATION = re.compile(r"\b(?:Dr|Dra|Sr|Sra|Srta|Prof|Gral|aprox|EE|UU|[A-ZÁÉÍÓÚÜÑ])\.$")
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+|(?<=[.!?][\"”])\s+")
+SPANISH_SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+|(?<=[.!?][\"”»])\s+")
+SPANISH_KINDS = [
+    ("number", re.compile(
+        r"\d|\b(?:cien(?:tos?)?|mil(?:es)?|mill(?:ón|ones)|bill(?:ón|ones)|mitad|por ciento)\b",
+        re.I)),
+    ("superlative", re.compile(
+        r"\b(?:primer(?:[oa]s?)?|últim[oa]s?|únic[oa]s?|nunca|jamás|siempre|"
+        r"(?:el|la|los|las) (?:(?:mejor|peor|mayor|menor)(?:es)?|más|menos))\b", re.I)),
+    ("quote", re.compile(r"[\"“”«»]")),
+    ("attribution", re.compile(
+        r"\b(?:según|de acuerdo con|científic[oa]s?|(?:historiador|investigador)(?:a|es|as)?|"
+        r"expert[oa]s?|estudios)\b", re.I)),
+]
+LANGUAGE_KINDS = {"en": KINDS, "es": SPANISH_KINDS}
 
 
-def sentences(text):
+def sentences(text, lang="en"):
+    sentence_break = SPANISH_SENTENCE_BREAK if lang == "es" else SENTENCE_BREAK
+    abbreviation = SPANISH_ABBREVIATION if lang == "es" else ABBREVIATION
     text = re.sub(r"<!--.*?-->|\[[^\]]*\](?!\()", " ", text.lstrip("\ufeff"), flags=re.S)
     for paragraph in re.split(r"\n\s*\n|\n(?=\s*(?:[-*#]|\d+\.)\s)|(?<=\n)(?=#)", text):
         if re.match(r"\s*#", paragraph):
             paragraph = paragraph.partition("\n")[2]
         paragraph = re.sub(r"^\s*(?:[-*]|\d+\.)\s+", "", paragraph)
         pending = ""
-        for piece in re.split(r"(?<=[.!?])\s+|(?<=[.!?][\"”])\s+", " ".join(paragraph.split())):
+        for piece in sentence_break.split(" ".join(paragraph.split())):
             pending = f"{pending} {piece}".strip()
-            if pending and not ABBREVIATION.search(pending):
+            if pending and not abbreviation.search(pending):
                 yield pending
                 pending = ""
         if pending:
             yield pending
 
 
-def claims(text):
-    for sentence in sentences(text):
-        kinds = [name for name, pattern in KINDS if pattern.search(sentence)]
+def claims(text, lang="en"):
+    patterns = LANGUAGE_KINDS[lang]
+    for sentence in sentences(text, lang=lang):
+        sample = unicodedata.normalize("NFC", sentence) if lang == "es" else sentence
+        kinds = [name for name, pattern in patterns if pattern.search(sample)]
         if kinds:
             yield sentence, kinds
 
 
-def build(text):
+def build(text, lang="en"):
     rows = ["| # | Claim | Why | Status | Source |", "|---|---|---|---|---|"]
-    for number, (sentence, kinds) in enumerate(claims(text), 1):
+    for number, (sentence, kinds) in enumerate(claims(text, lang=lang), 1):
         claim = sentence.replace("|", "\\|")
         rows.append(f"| {number} | {claim} | {', '.join(kinds)} | unverified | |")
     return "\n".join(rows)
@@ -77,11 +98,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["build", "check"])
     parser.add_argument("file")
+    parser.add_argument("--lang", choices=LANGUAGE_KINDS, default="en",
+                        help="language of the script for build (default: en)")
     args = parser.parse_args(argv)
     with open(args.file, encoding="utf-8") as handle:
         text = handle.read()
     if args.action == "build":
-        print(build(text))
+        print(build(text, lang=args.lang))
         return 0
     count, problems = check(text)
     if not count:
