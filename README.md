@@ -4,6 +4,7 @@ Open-source agent skills for people who make videos. Each skill gives an AI agen
 
 | Skill | What it does |
 |---|---|
+| [caption-converter](skills/caption-converter/SKILL.md) | Converts SRT and WebVTT while preserving cue times and text lines |
 | [caption-checker](skills/caption-checker/SKILL.md) | Finds overlaps, bad timing and captions that go by too fast |
 | [script-timer](skills/script-timer/SKILL.md) | Estimates how long a script runs, section by section |
 | [claim-ledger](skills/claim-ledger/SKILL.md) | Lists the claims in a script and tracks a source for each |
