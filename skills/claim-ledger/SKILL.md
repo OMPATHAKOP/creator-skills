@@ -9,6 +9,11 @@ description: Lists the checkable claims in a video script (numbers, dates, super
 
        python3 scripts/claim_ledger.py build script.md > ledger.md
 
+   English is the default. For a Spanish script, use `build script.md --lang es`.
+   Spanish patterns look for digits, number words such as `millón`, superlatives such as `el más`,
+   attributions such as `según`, and quotations in Spanish guillemets (`« »`). The ledger columns
+   and statuses stay in English.
+
 2. Read the script yourself and add claims the pattern search missed. It finds numbers, superlatives, quotes and "according to" phrases. It cannot spot a plain statement such as "the king was poisoned".
 3. For each row, find a source and open it. Put its link or full citation in Source, then set Status:
    - `verified`: the source says this.
