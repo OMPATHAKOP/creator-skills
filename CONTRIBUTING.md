@@ -16,7 +16,7 @@ On Windows, activate with `.venv\Scripts\activate`.
 
 ## Add a skill
 
-1. Pick one from [wanted skills](docs/wanted-skills.md), or open a skill proposal issue so nobody builds the same thing twice.
+1. Pick one from [wanted skills](docs/wanted-skills.md) and comment on its issue, or open a skill proposal issue for a new idea. That way nobody builds the same thing twice.
 2. Run `creator-skills new your-skill-name`.
 3. Fill in the three files it creates:
 

@@ -1,6 +1,6 @@
 # Wanted skills
 
-Each of these is a good first contribution. Open a skill proposal issue to claim one.
+Each of these is a good first contribution and has an [open issue](https://github.com/OMPATHAKOP/creator-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Comment on the issue to claim it.
 
 | Skill | The job | Hint |
 |---|---|---|
