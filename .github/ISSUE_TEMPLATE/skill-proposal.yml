@@ -1,0 +1,27 @@
+name: Skill proposal
+description: Suggest a new skill, or claim one from the wanted list
+title: "Skill: "
+labels: ["new skill"]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What job does it do for a video creator?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example input and output
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: Do you want to build it?
+      options:
+        - "Yes"
+        - "Yes, with some help"
+        - "No, this is an idea for someone else"
+    validations:
+      required: true
